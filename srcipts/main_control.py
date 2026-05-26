@@ -158,13 +158,12 @@ class FlightMissionController:
     def run(self):
         hover_start = None
         
-        rospy.loginfo("主控节点已注册，等待 1 秒建立通信...")
-        rospy.sleep(1.0) 
-        
         while rospy.Time.now() == rospy.Time(0):
             rospy.logwarn_throttle(1.0, "等待有效 ROS Time (Sim Time)...")
             rospy.sleep(0.1) # 为什么要等待 ROS Time？因为在仿真环境中，ROS Time 可能需要一些时间来初始化和同步。如果我们在 ROS Time 还没有准备好之前就开始执行任务，可能会导致时间相关的逻辑出现问题，比如定时器、状态机切换等都会受到影响。因此，在这里我们通过等待 ROS Time 不再是零来确保系统的时间机制已经正常工作，这样后续的任务执行才能按照预期进行。
-
+        
+        rospy.loginfo("主控节点已注册，等待 1 秒建立通信...")
+        rospy.sleep(1.0) 
         rospy.loginfo("开始执行飞行状态机...")
 
         while not rospy.is_shutdown():

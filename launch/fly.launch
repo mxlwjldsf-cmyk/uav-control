@@ -1,4 +1,9 @@
 <launch>
-    <node pkg="uav_control" type="driver.py" name="uav_driver" output="screen" />
-    <!--<node pkg="uav_control" type="main_control.py" name="flight_mission_controller_node" output="screen" />-->
+    <node pkg="uav_control" type="uav_driver.py" name="uav_driver_node" output="screen" />
+
+    <node pkg="uav_control" type="flight_mission_controller.py" name="flight_mission_controller_node" output="screen">
+        <param name="max_vel_xy" value="0.5" />
+        <param name="max_vel_z_up" value="1.0" />
+        <param name="max_vel_z_dn" value="0.5" />
+    </node>
 </launch>
