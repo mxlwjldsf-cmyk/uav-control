@@ -22,9 +22,9 @@ class FlightMissionController:
         self.hover_time = 3.0 # 悬停时间
 
         # === 动态加载速度限制参数 ===
-        self.max_vel_xy = rospy.get_param('~max_vel_xy', 0.25)       # 水平最大速度默认 0.25 m/s
+        self.max_vel_xy = rospy.get_param('~max_vel_xy', 0.5)       # 水平最大速度默认 0.5 m/s
         self.max_vel_z_up = rospy.get_param('~max_vel_z_up', 1.0)    # 最大上升速度默认 1 m/s
-        self.max_vel_z_dn = rospy.get_param('~max_vel_z_dn', 0.5)    # 最大下降速度默认 0.5 m/s
+        self.max_vel_z_dn = rospy.get_param('~max_vel_z_dn', 1.0)    # 最大下降速度默认 1 m/s
         rospy.loginfo(f"加载限速参数: 水平={self.max_vel_xy}m/s, 上升={self.max_vel_z_up}m/s, 下降={self.max_vel_z_dn}m/s")
 
         # 规划航线 (4x4.8m，间距 0.8m，向 Y 轴负半轴，X轴每 0.5m 拆分一个点)
@@ -75,13 +75,13 @@ class FlightMissionController:
         while y >= -length:
             if direction == 1:
                 for x in x_points:
-                    wps.append((x, y))
+                    wps.append((x, y))#将当前行的所有航点添加到航点列表中，按照从左到右的顺序
             else:
                 for x in reversed(x_points):
                     wps.append((x, y))
                 
             y -= spacing  # 向 Y 轴负半轴推进
-            direction *= -1
+            direction *= -1# 切换行进方向，形成弓字形覆盖
             
         rospy.loginfo(f"巡逻航线生成完毕，共 {len(wps)} 个航点。")
         return wps
@@ -92,18 +92,18 @@ class FlightMissionController:
     def vision_cb(self, msg):
         self.vision_error = msg
         self.target_detected = True
-        self.last_target_time = rospy.Time.now()
+        self.last_target_time = rospy.Time.now()# 为什么要在这里更新 last_target_time？因为这个回调函数是在接收到视觉目标时被触发的，所以每当有新的视觉目标信息到达时，我们就更新 last_target_time 以记录最新一次检测到目标的时间。这对于后续在状态机中判断目标是否持续存在非常重要。
 
-    def distance_to(self, x, y, z):
+    def distance_to(self, x, y, z):# 计算当前无人机位姿与目标点 (x, y, z) 之间的欧氏距离
         dx = self.current_pose.pose.position.x - x
         dy = self.current_pose.pose.position.y - y
         dz = self.current_pose.pose.position.z - z
         return math.sqrt(dx**2 + dy**2 + dz**2)
 
-    def limit_velocity(self, vx, vy, vz):
+    def limit_velocity(self, vx, vy, vz): # 根据设定的最大速度限制，调整输入的速度值，确保不会超过限制
         v_xy_magnitude = math.hypot(vx, vy)
         if v_xy_magnitude > self.max_vel_xy:
-            scale = self.max_vel_xy / v_xy_magnitude
+            scale = self.max_vel_xy / v_xy_magnitude # 妙哇！这个缩放因子 scale 是根据当前的水平速度大小和设定的最大水平速度计算出来的。当水平速度超过限制时，我们需要将 vx 和 vy 按照相同的比例缩小，以保持它们的方向不变，同时确保它们的合成速度不超过 max_vel_xy。通过乘以这个 scale 因子，我们就能安全地限制水平速度在设定范围内。
             vx_limited = vx * scale
             vy_limited = vy * scale
         else:
@@ -119,15 +119,15 @@ class FlightMissionController:
 
         return vx_limited, vy_limited, vz_limited
 
-    def send_pose(self, x, y, z):
-        self.ctrl_mode_pub.publish(String(data="POSE"))
+    def send_pose(self, x, y, z): # 发送位置命令
+        self.ctrl_mode_pub.publish(String(data="POSE"))# String(data="POSE")是为啥？因为我们在这里需要发布一个字符串消息来告诉底层驱动当前的控制模式是 "POSE" 模式。通过 String(data="POSE")，我们创建了一个 std_msgs/String 类型的消息对象，并将其 data 字段设置为 "POSE"。这样，底层驱动在接收到这个消息后就知道接下来发送的位姿命令应该按照位置控制的方式来处理，而不是速度控制或者其他模式。这是一种常见的方式来切换不同的控制模式，使得系统能够根据当前任务需求灵活地调整控制策略。
         pose = PoseStamped()
         pose.pose.position.x = x
         pose.pose.position.y = y
         pose.pose.position.z = z
         self.pose_cmd_pub.publish(pose)
 
-    def send_vel(self, vx, vy, vz):
+    def send_vel(self, vx, vy, vz): # 发送速度命令，先进行限速处理
         safe_vx, safe_vy, safe_vz = self.limit_velocity(vx, vy, vz)
         self.ctrl_mode_pub.publish(String(data="VEL"))
         vel = Twist()
@@ -145,7 +145,7 @@ class FlightMissionController:
             waypoints.append((target_x, target_y))
         else:
             curr_dist = step
-            while curr_dist < dist:
+            while dist > curr_dist:
                 ratio = curr_dist / dist
                 rx = start_x + (target_x - start_x) * ratio
                 ry = start_y + (target_y - start_y) * ratio
@@ -163,7 +163,7 @@ class FlightMissionController:
         
         while rospy.Time.now() == rospy.Time(0):
             rospy.logwarn_throttle(1.0, "等待有效 ROS Time (Sim Time)...")
-            rospy.sleep(0.1)
+            rospy.sleep(0.1) # 为什么要等待 ROS Time？因为在仿真环境中，ROS Time 可能需要一些时间来初始化和同步。如果我们在 ROS Time 还没有准备好之前就开始执行任务，可能会导致时间相关的逻辑出现问题，比如定时器、状态机切换等都会受到影响。因此，在这里我们通过等待 ROS Time 不再是零来确保系统的时间机制已经正常工作，这样后续的任务执行才能按照预期进行。
 
         rospy.loginfo("开始执行飞行状态机...")
 
@@ -171,9 +171,22 @@ class FlightMissionController:
             current_time = rospy.Time.now()
 
             if self.mission_state == "PREPARE":
+                rospy.loginfo("正在发送初始点并尝试解锁切模式...")
+                
+                # 连续发送一小段时间（比如 10 次）位置指令，铺垫数据流
+                for _ in range(10):
+                    self.send_pose(0, 0, 0)
+                    rospy.sleep(0.05) # 20Hz 的频率
+                
+                # 数据流稳定了，再发送解锁和切模式指令
                 self.sys_cmd_pub.publish(String(data="ARM_AND_OFFBOARD"))
-                self.send_pose(0, 0, 0)
-                rospy.sleep(0.5)
+                
+                # 还可以多发几次维持住模式
+                for _ in range(5):
+                    self.send_pose(0, 0, 0)
+                    rospy.sleep(0.05)
+                
+                rospy.loginfo("准备就绪，切入起飞状态")
                 self.mission_state = "TAKEOFF"
 
             elif self.mission_state == "TAKEOFF":
@@ -225,7 +238,7 @@ class FlightMissionController:
 
             elif self.mission_state == "DESCEND":
                 self.send_pose(self.current_align_x, self.current_align_y, self.descend_z)
-                if abs(self.current_pose.pose.position.z - self.descend_z) < 0.15:
+                if abs(self.current_pose.pose.position.z - self.descend_z) < 0.1:
                     rospy.loginfo("到达探测高度，悬停并报警")
                     hover_start = current_time
                     self.mission_state = "HOVER"
@@ -242,7 +255,7 @@ class FlightMissionController:
 
             elif self.mission_state == "ASCEND":
                 self.send_pose(self.current_align_x, self.current_align_y, self.cruise_z)
-                if abs(self.current_pose.pose.position.z - self.cruise_z) < 0.15:
+                if abs(self.current_pose.pose.position.z - self.cruise_z) < 0.1:# 0.15的单位是米，这个值是为了给无人机在上升过程中留出一定的容忍度，避免因为高度微小的波动而无法成功切换状态。当无人机上升到距离巡航高度（cruise_z）0.15米以内时，我们就认为它已经基本上升完成，可以安全地切换回巡逻状态继续执行后续任务了。这个容忍度可以根据实际飞行表现进行调整，以达到更平稳的状态切换效果。
                     rospy.loginfo("恢复巡航高度，继续航线")
                     self.mission_state = "PATROL"
 
