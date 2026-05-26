@@ -100,7 +100,7 @@ class UAVDriver:
             
             # 处理降落指令
             elif self.sys_cmd == "LAND":
-                if self.current_state.mode != "AUTO.LAND" and (current_time - last_req > rospy.Duration(3.0)):
+                if self.current_state.mode != "AUTO.LAND" and (current_time - last_req > rospy.Duration(3.0)): # 时间大于3秒是为了避免频繁发送降落指令，给飞控足够的时间响应
                     self.set_mode_client(custom_mode="AUTO.LAND")
                     last_req = current_time
 
