@@ -19,7 +19,7 @@ class OdomToVisionNode:
 
         # 订阅 FAST_LIO2 的里程计话题
         # 注意：你需要根据实际情况确认话题名。有时 FAST_LIO 默认发布在 /Odometry
-        self.odom_sub = rospy.Subscriber('/Fast_LIO/odometry', Odometry, self.odom_callback, queue_size=10)
+        self.odom_sub = rospy.Subscriber('/Odometry', Odometry, self.odom_callback, queue_size=10)
 
         # 发布 MAVROS 需要的位姿话题
         self.vision_pub = rospy.Publisher('/mavros/vision_pose/pose', PoseStamped, queue_size=10)
