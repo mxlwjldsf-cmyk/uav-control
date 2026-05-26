@@ -1,4 +1,4 @@
 <launch>
-    <node pkg="uav_control" type="drive.py" name="uav_driver_node" output="screen" />
+    <node pkg="uav_control" type="driver.py" name="uav_driver" output="screen" />
     <!--<node pkg="uav_control" type="main_control.py" name="flight_mission_controller_node" output="screen" />-->
 </launch>
