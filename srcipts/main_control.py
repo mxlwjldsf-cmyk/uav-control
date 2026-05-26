@@ -24,7 +24,7 @@ class FlightMissionController:
         # === 动态加载速度限制参数 ===
         self.max_vel_xy = rospy.get_param('~max_vel_xy', 0.5)       # 水平最大速度默认 0.5 m/s
         self.max_vel_z_up = rospy.get_param('~max_vel_z_up', 1.0)    # 最大上升速度默认 1 m/s
-        self.max_vel_z_dn = rospy.get_param('~max_vel_z_dn', 1.0)    # 最大下降速度默认 1 m/s
+        self.max_vel_z_dn = rospy.get_param('~max_vel_z_dn', 0.5)    # 最大下降速度默认 0.5 m/s
         rospy.loginfo(f"加载限速参数: 水平={self.max_vel_xy}m/s, 上升={self.max_vel_z_up}m/s, 下降={self.max_vel_z_dn}m/s")
 
         # 规划航线 (4x4.8m，间距 0.8m，向 Y 轴负半轴，X轴每 0.5m 拆分一个点)
