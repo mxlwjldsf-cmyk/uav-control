@@ -24,19 +24,19 @@ class UAVDriver:
         self.target_pose.pose.position.z = 0.0
 
         # === 订阅 MAVROS 和 主控话题 ===
-        rospy.Subscriber("solo_0/mavros/state", State, self.state_cb)
+        rospy.Subscriber("risi_0/mavros/state", State, self.state_cb)
         rospy.Subscriber("uav/driver/ctrl_mode", String, self.ctrl_mode_cb)
         rospy.Subscriber("uav/driver/pose_cmd", PoseStamped, self.pose_cmd_cb)
         rospy.Subscriber("uav/driver/vel_cmd", Twist, self.vel_cmd_cb)
         rospy.Subscriber("uav/driver/sys_cmd", String, self.sys_cmd_cb)
 
         # === 发布到 MAVROS 的话题 ===
-        self.local_pos_pub = rospy.Publisher("solo_0/mavros/setpoint_position/local", PoseStamped, queue_size=10)
-        self.vel_pub = rospy.Publisher("solo_0/mavros/setpoint_velocity/cmd_vel_unstamped", Twist, queue_size=10)
+        self.local_pos_pub = rospy.Publisher("risi_0/mavros/setpoint_position/local", PoseStamped, queue_size=10)
+        self.vel_pub = rospy.Publisher("risi_0/mavros/setpoint_velocity/cmd_vel_unstamped", Twist, queue_size=10)
 
         # === MAVROS 服务 ===
-        self.arming_client = rospy.ServiceProxy("solo_0/mavros/cmd/arming", CommandBool)
-        self.set_mode_client = rospy.ServiceProxy("solo_0/mavros/set_mode", SetMode)
+        self.arming_client = rospy.ServiceProxy("risi_0/mavros/cmd/arming", CommandBool)
+        self.set_mode_client = rospy.ServiceProxy("risi_0/mavros/set_mode", SetMode)
 
         self.rate = rospy.Rate(20)  # Offboard 要求 > 2Hz，设为 20Hz
         rospy.loginfo("底层驱动节点已启动，等待主控指令...")

@@ -17,8 +17,8 @@ class FlightMissionController:
         self.last_target_time = None 
 
         # 任务参数
-        self.cruise_z = 1.0   # 巡航高度
-        self.descend_z = 0.5  # 悬停探测高度
+        self.cruise_z = 1.8   # 巡航高度
+        self.descend_z = 1.0  # 悬停探测高度
         self.hover_time = 3.0 # 悬停时间
 
         # === 动态加载速度限制参数 ===
