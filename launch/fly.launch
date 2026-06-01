@@ -2,4 +2,6 @@
     <node pkg="uav_control" type="driver.py" name="driver_node" output="screen" />
 
     <node pkg="uav_control" type="main_control.py" name="main_control_node" output="screen" />
+
+    <node pkg="uav_control" type="lygwd.py" name="lygwd_node" output="screen" />
 </launch>
