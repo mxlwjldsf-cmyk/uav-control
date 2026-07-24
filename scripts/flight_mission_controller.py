@@ -57,6 +57,8 @@ class InspectionMissionController:
             (X_B, Y_BOT, Z_HIGH, self.YAW_BD, "B1", True),
 
             # 过渡 B -> C
+            (X_C, Y_BOT, Z_HIGH, self.YAW_BD, "C3", True),
+            (1.75, Y_BOT, Z_HIGH, self.YAW_AC, "C3", True),
             (X_C, Y_BOT, Z_HIGH, self.YAW_AC, "C3", True),
             
             # C面扫描: C3->C2->C1->C4->C5->C6
@@ -72,17 +74,17 @@ class InspectionMissionController:
             (X_C, Y_SAFE, Z_HIGH, self.YAW_BD, "TRANS_C_D_ROT_180", False), 
             (X_D, Y_SAFE, Z_HIGH, self.YAW_BD, "TRANS_C_D_2", False),           
 
-            # D面扫描: D1->D2->D3->D6->D5->D4
-            (X_D, Y_BOT, Z_HIGH, self.YAW_BD, "D1", True),
-            (X_D, Y_MID, Z_HIGH, self.YAW_BD, "D2", True),
-            (X_D, Y_TOP, Z_HIGH, self.YAW_BD, "D3", True),
-            (X_D, Y_TOP, Z_LOW,  self.YAW_BD, "D6", True),
-            (X_D, Y_MID, Z_LOW,  self.YAW_BD, "D5", True),
+            # D面扫描: D4->D5->D6->D3->D2->D1
             (X_D, Y_BOT, Z_LOW,  self.YAW_BD, "D4", True),
+            (X_D, Y_MID, Z_LOW,  self.YAW_BD, "D5", True),
+            (X_D, Y_TOP, Z_LOW,  self.YAW_BD, "D6", True),
+            (X_D, Y_TOP, Z_HIGH, self.YAW_BD, "D3", True),
+            (X_D, Y_MID, Z_HIGH, self.YAW_BD, "D2", True),
+            (X_D, Y_BOT, Z_HIGH, self.YAW_BD, "D1", True),
 
             # 返航降落前置点
             (X_D, Y_BOT, Z_CRUISE, self.YAW_BD, "RETURN_CLIMB", False),
-            (X_LAND, Y_LAND, Z_CRUISE, 0.0, "ABOVE_LANDING_PAD", False)
+            (X_LAND, Y_LAND, Z_CRUISE, self.YAW_BD, "ABOVE_LANDING_PAD", False)
         ]
 
         # 订阅与发布
@@ -159,9 +161,9 @@ class InspectionMissionController:
                     curr_z = self.current_pose.pose.position.z
 
                     if math.hypot(curr_x - X_PAD, curr_y - Y_PAD) > 0.12:
-                        self.send_pose(X_PAD, Y_PAD, 1.4, 0.0)
+                        self.send_pose(X_PAD, Y_PAD, 1.4, self.YAW_BD)
                     else:
-                        self.send_pose(X_PAD, Y_PAD, 0.20, 0.0)
+                        self.send_pose(X_PAD, Y_PAD, 0.20, self.YAW_BD)
                         if curr_z <= 0.25:
                             rospy.loginfo("达到预定降落高度，触发 LAND 指令！")
                             self.sys_cmd_pub.publish(String(data="LAND"))
