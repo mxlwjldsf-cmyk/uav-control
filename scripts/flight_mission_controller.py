@@ -24,9 +24,9 @@ class InspectionMissionController:
         YAW_CCW_90 = math.pi / 2.0 
 
         # 坐标常量定义
-        X_A, X_B, X_C, X_D = 0.25, 1.25, 2.25, 3.25
+        X_A, X_B, X_C, X_D = 0, 1.50, 2.00, 3.50
         Y_TOP, Y_MID, Y_BOT, Y_SAFE = 1.75, 1.25, 0.75, -0.20  
-        Z_HIGH, Z_LOW, Z_CRUISE = 1.2, 0.9, 1.4
+        Z_HIGH, Z_LOW, Z_CRUISE = 1.2, 0.8, 1.4
         X_LAND, Y_LAND = 3.50, 2.50
 
         # === 航点列 ===
@@ -35,7 +35,7 @@ class InspectionMissionController:
             (X_A, 0.0, Z_CRUISE, self.YAW_AC, "APPROACH_A", False),
 
             # A面扫描: A3->A2->A1->A4->A5->A6
-            (X_A, Y_BOT, Z_HIGH, self.YAW_AC, "A3", True),
+            (X_A, Y_BOT-0.05, Z_HIGH, self.YAW_AC, "A3", True),
             (X_A, Y_MID, Z_HIGH, self.YAW_AC, "A2", True),
             (X_A, Y_TOP, Z_HIGH, self.YAW_AC, "A1", True),
             (X_A, Y_TOP, Z_LOW,  self.YAW_AC, "A4", True),
@@ -49,7 +49,7 @@ class InspectionMissionController:
             (X_B, Y_SAFE, Z_LOW, self.YAW_BD, "TRANS_A_B_2", False),            
 
             # B面扫描: B4->B5->B6->B3->B2->B1
-            (X_B, Y_BOT, Z_LOW,  self.YAW_BD, "B4", True),
+            (X_B, Y_BOT-0.05, Z_LOW,  self.YAW_BD, "B4", True),
             (X_B, Y_MID, Z_LOW,  self.YAW_BD, "B5", True),
             (X_B, Y_TOP, Z_LOW,  self.YAW_BD, "B6", True),
             (X_B, Y_TOP, Z_HIGH, self.YAW_BD, "B3", True),
@@ -57,9 +57,9 @@ class InspectionMissionController:
             (X_B, Y_BOT, Z_HIGH, self.YAW_BD, "B1", True),
 
             # 过渡 B -> C
-            (X_C, Y_BOT, Z_HIGH, self.YAW_BD, "C3", True),
+            (1.75, Y_BOT, Z_HIGH, self.YAW_BD, "C3", True),
             (1.75, Y_BOT, Z_HIGH, self.YAW_AC, "C3", True),
-            (X_C, Y_BOT, Z_HIGH, self.YAW_AC, "C3", True),
+            (X_C , Y_BOT, Z_HIGH, self.YAW_AC, "C3", True),
             
             # C面扫描: C3->C2->C1->C4->C5->C6
             (X_C, Y_MID, Z_HIGH, self.YAW_AC, "C2", True),
@@ -69,13 +69,13 @@ class InspectionMissionController:
             (X_C, Y_BOT, Z_LOW,  self.YAW_AC, "C6", True),
 
             # C -> D 逆时针掉头
-            (X_C, Y_SAFE, Z_HIGH, self.YAW_AC, "TRANS_C_D_1", False),           
-            (X_C, Y_SAFE, Z_HIGH, YAW_CCW_90, "TRANS_C_D_ROT_90", False),  
-            (X_C, Y_SAFE, Z_HIGH, self.YAW_BD, "TRANS_C_D_ROT_180", False), 
-            (X_D, Y_SAFE, Z_HIGH, self.YAW_BD, "TRANS_C_D_2", False),           
+            (X_C, Y_SAFE, Z_LOW, self.YAW_AC, "TRANS_C_D_1", False),           
+            (X_C, Y_SAFE, Z_LOW, YAW_CCW_90, "TRANS_C_D_ROT_90", False),  
+            (X_C, Y_SAFE, Z_LOW, self.YAW_BD, "TRANS_C_D_ROT_180", False), 
+            (X_D, Y_SAFE, Z_LOW, self.YAW_BD, "TRANS_C_D_2", False),           
 
             # D面扫描: D4->D5->D6->D3->D2->D1
-            (X_D, Y_BOT, Z_LOW,  self.YAW_BD, "D4", True),
+            (X_D, Y_BOT-0.05, Z_LOW,  self.YAW_BD, "D4", True),
             (X_D, Y_MID, Z_LOW,  self.YAW_BD, "D5", True),
             (X_D, Y_TOP, Z_LOW,  self.YAW_BD, "D6", True),
             (X_D, Y_TOP, Z_HIGH, self.YAW_BD, "D3", True),
